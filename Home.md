@@ -1,1 +1,13 @@
-Welcome to the etlegacy-scripts wiki!
+# ET: Legacy scripts wiki
+
+Background documentation for the [etlegacy-scripts](https://github.com/JoAllg/etlegacy-scripts) profile.
+
+- [Game knowledge](gameplay): console, FPS/network settings, recoil/spread, tips
+- [Autoexec behavior](autoexec): config load order, which mods run map/team/class autoexecs
+- [Config scripting](scripting): syntax, patterns and limits
+- [Script conventions](conventions): naming and file structure
+- [Commands](commands): legacy console commands, chat/vsay syntax
+- [nitmod commands](commands_nitmod): differences to legacy
+- [Key names](keybinds): `bind` key names incl. mouse and German layout
+- [Color codes](colors): `^` color codes with hex values
+- [Special characters](special_chars): ET font character map
