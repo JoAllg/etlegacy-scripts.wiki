@@ -2,6 +2,7 @@
 - [Game knowledge](gameplay)
 - [Autoexec behavior](autoexec)
 - [Config scripting](scripting)
+- [Limitations](limitations)
 - [Script conventions](conventions)
 - [Commands](commands)
 - [nitmod commands](commands_nitmod)
