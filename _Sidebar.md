@@ -5,6 +5,7 @@
 - [Script conventions](conventions)
 - [Commands](commands)
 - [nitmod commands](commands_nitmod)
+- [Location files](locations)
 - [Key names](keybinds)
 - [Color codes](colors)
 - [Special characters](special_chars)
