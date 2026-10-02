@@ -5,7 +5,7 @@ Background documentation for the [etlegacy-scripts](https://github.com/JoAllg/et
 - [Game knowledge](gameplay): console, FPS/network settings, recoil/spread, tips
 - [Autoexec behavior](autoexec): config load order, which mods run map/team/class autoexecs
 - [Config scripting](scripting): syntax, patterns and limits
-- [Limitations](limitations): what config scripts cannot do (state out of sync, FPS dependent waits) and the workarounds
+- [Limitations](limitations): what config scripts, the engine and mods cannot do (state out of sync, FPS dependent waits, engine limits, stock shield, local hosting in nitmod) and the workarounds
 - [Script conventions](conventions): naming and file structure
 - [Commands](commands): legacy console commands, chat/vsay syntax
 - [nitmod commands](commands_nitmod): differences to legacy

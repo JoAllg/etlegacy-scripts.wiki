@@ -1,6 +1,6 @@
-# Limitations of config scripts
+# Limitations
 
-What the scripts of this profile cannot do, why, and the workarounds. Syntax and patterns: [Config scripting](scripting).
+What this profile cannot do or work around, why, and the workarounds: config scripts, the engine, mods and local hosting. Syntax and patterns of config scripts: [Config scripting](scripting).
 
 ## Scripts cannot read the game state
 
@@ -11,7 +11,7 @@ A cfg script can only run commands and set cvars. It has no conditions and canno
 | Script | Guess | Goes wrong when |
 |---|---|---|
 | Prone toggle (`scripts/movement.cfg` `proneToggle`) | prone or standing, with the FOV and crosshair size of that stance | the game ends prone itself: death, jump, double-tap back, water, mounting an MG (`src/game/bg_pmove.c` `PM_CheckProne`); or it refuses to go prone (no room, within 750 ms after standing up; `proneOFF` blocks the keys for that time). The next press would then prone with the normal FOV; `resetProne` repairs it on the jump key, the kill key and F4 (workaround 5) |
-| Weapon binds (`binds_custom.cfg` `weapon<n>`, `weaponSwitch`) | the weapon in hand, with its FPS, MOUSE1 bind and autoreload | the game switches the weapon: out of ammo, pickup, death, a bank the class does not have, weapon switch by mouse wheel. The kill key resets the settings to those of the primary weapon (`resetWeapon`) |
+| Weapon binds (`binds_custom.cfg` `weapon<n>`, `weaponSwitch`, `bankPistol`, `bankSMG`) | the weapon in hand, with its FPS, MOUSE1 bind and autoreload; whether pistol or SMG is in hand (their keys: plain command or select with fallback, only differs in mods that override `bankPistolPlain`/`bankSMGPlain`) | the game switches the weapon: out of ammo, pickup, death, a bank the class does not have, weapon switch by mouse wheel. The kill key resets the settings to those of the primary weapon (`resetWeapon`) |
 | Class keys (`class/cs_backend.cfg`) | team, class and weapon variant | the server refuses or changes it (team full or locked, class or weapon limit, auto balance; not tested in game), or the class is chosen in the limbo menu |
 | Restore aliases (`<cvar>Normal`, e.g. `crosshairSizeNormal`) | the value to return to | another script or the menu changed the cvar without updating the alias (crosshair size cycle), or the server enforces a value |
 | Cvar toggles (HUD, voice sounds, demo recording) | on or off | the value was changed in the options menu or by the server; the recording stopped on its own (leaving the server) |
@@ -80,3 +80,29 @@ At another FPS the time waits are wrong by the factor 125 / FPS: at 76 FPS the g
 - 1024 characters per command line (`MAX_CMD_LINE`), no nested quotes: an alias cannot contain a quoted string, so an action with several commands needs its own alias.
 - `reset <alias>` returns to the first value of the game session, not to the value in the cfg ([Config scripting](scripting), `reset`).
 - A server can enforce cvar values; a script does not notice it. `F3` restores the definitions afterwards.
+
+## Stock shield hides server sounds and menus on unpure servers
+
+The nitmod stock shield (`tools/stock_shield/README.md`) cannot tell a local game from an unpure server: wherever it is active, every stock file name it carries (menus, the whole stock `sound/` folder) plays the stock version.
+
+| Where | Sounds and menus of the server |
+|---|---|
+| Pure server (`sv_pure 1`, the default) | work: only pk3s on the server's checksum list are read, the shield is not on it (`src/qcommon/files.c` `FS_PakIsPure`) |
+| Unpure server (`sv_pure 0`) | files under new names work (spree sounds, custom vsays); files that replace a stock name are stock, e.g. translated vsay voices, other weapon sounds |
+| Local game, main menu | same as unpure: this is what the shield is for; wanted packs in the mod folder lose their stock-name files too |
+
+`/sv_pure` in the console shows the mode of the current server. Workaround on an unpure server with wanted replacements: move the shield pk3 out of `<fs_homepath>/nitmod/` and rebuild it afterwards (`python3 tools/stock_shield/stock_shield.py`). Not tested in game.
+
+## Local hosting in nitmod
+
+### Maps in the host game list that do not start
+
+The host game list shows every `scripts/*.arena` file of the search path, whether or not the map's bsp exists (`src/ui/ui_gameinfo.c` `UI_LoadArenas`). The engine mounts every top-level pk3 of the mod folder; the `dlcache` folder that keeps downloads apart exists only for etmain and legacy (`src/qcommon/files.c` `FS_AddContainerDirectory`, `src/qcommon/download.c` `Com_ContainerizePath`). The packs of nitmod servers therefore stay mounted in `<fs_homepath>/nitmod/`, and the arena files they bring for their map rotation add entries without a map, e.g. `nfl_b2`. Legacy does not list them, its search path does not contain the nitmod folder.
+
+Starting such an entry prints `Can't find map maps/<map>.bsp` and starts no server (`src/server/sv_ccmds.c` `SV_Map_f`; dedicated server test and console log of a start from the menu, 2026-10-02). The menu has set `ui_connecting 1` before (`src/ui/ui_main.c`, `StartServer`) and nothing resets it; what the screen shows then is unverified. No cvar restricts the mounted pk3s, and a copy of the mod folder under another name does not work (self-check below).
+
+### Crash after a mod switch in the menu
+
+nitmod's `G_InitGame` checks `gamename` and `fs_game` = `nitmod`, `mod_version` = `2.3.5` and `mod_url` = `etmods.net` and returns without setting up the level when one differs (`research/nitmod_2.3.5/decompiled/qagame_runframe_crash.c`). The engine runs game frames right after the init (`src/server/sv_init.c` `SV_SpawnServer`), and the first one reads the missing entity array: segmentation fault in `G_RunFrame` → `CheckCvars` → `G_ReassignSkillLevel`, crash log `<fs_homepath>/nitmod/crash_*.log` with an empty `Map:`.
+
+Likely trigger, not reproduced: a legacy game hosted before switching to nitmod in the mods menu. Legacy registers `mod_version` and `mod_url` with its own values, cvars survive the mod switch, and registering an existing cvar keeps its value (`src/qcommon/cvar.c` `Cvar_Get`). The crashes seen so far followed that order. Workaround: start the game in nitmod (`+set fs_game nitmod`) to host there.
