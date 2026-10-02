@@ -8,6 +8,7 @@
 - [nitmod commands](commands_nitmod)
 - [Location files](locations)
 - [Server queries](serverquery)
+- [Server configs](serverconfigs)
 - [Key names](keybinds)
 - [Color codes](colors)
 - [Special characters](special_chars)

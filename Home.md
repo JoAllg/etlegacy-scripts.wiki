@@ -11,6 +11,7 @@ Background documentation for the [etlegacy-scripts](https://github.com/JoAllg/et
 - [nitmod commands](commands_nitmod): differences to legacy
 - [Location files](locations): map location names, lookup order and format in legacy and nitmod
 - [Server queries](serverquery): asking servers for players, bots, map and mod; favorites storage
+- [Server configs](serverconfigs): settings and voice chat per server, how the joined server is detected, precedence
 - [Key names](keybinds): `bind` key names incl. mouse and German layout
 - [Color codes](colors): `^` color codes with hex values
 - [Special characters](special_chars): ET font character map
