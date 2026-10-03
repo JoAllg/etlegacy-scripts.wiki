@@ -69,7 +69,7 @@ set crosshairColorCyan "cg_crosshaircolor cyan; cg_crosshaircoloralt cyan; set c
 set crosshairColorRed "cg_crosshaircolor red;  cg_crosshaircoloralt red;  set cycleCrosshairColor vstr crosshairColorWhite; vstr playSelect; echo ^8CROSSHAIR COLOR ^2red"
 set crosshairColorWhite "cg_crosshaircolor white; cg_crosshaircoloralt white; set cycleCrosshairColor vstr crosshairColorCyan; vstr playSelect; echo ^8CROSSHAIR COLOR ^2white"
 ```
-Examples: `scripts/display.cfg` crosshair color, gamma (floats), FPS (sets `com_maxfps` + `cl_maxpackets` + the `maxFpsNormal` alias per step), name cycle; the class selector (`class/cs_backend.cfg`, `cycleAlliesSoldier` → `b_so1..4`) is a manual cycle whose steps run class commands.
+Examples: `scripts/display.cfg` crosshair color, gamma (floats), FPS (sets `com_maxfps` + `cl_maxpackets` + the `maxFps` alias per step), name cycle; the class selector (`class/cs_backend.cfg`, `cycleSoldier` → `b_so1..4`) is a manual cycle whose steps run class commands.
 
 Pitfall: a cycle step must point to the *next* step. Check the pointer alias name in every step (a step that sets a different alias than the one bound breaks the cycle).
 
@@ -124,19 +124,19 @@ bind ENTER "vstr spawnSelector"
 set spawnSelector3      "vstr spawnSelector4; set spawnSelector3 vstr spawnSelector3OFF"
 set spawnSelector4      "vstr unbindNumberRow; vstr spawnpsr"
 set spawnpsr            "vstr echospr; bind 1 vstr spawnp0r; bind 2 vstr spawnp1r"
-set spawnSelector3OFF "vstr resetSpawnSelector; vstr playCancel"
-set resetSpawnSelector "vstr reBindNumbers; reset spawnSelector3"
-set spawnp1r "setspawnpt 1; vstr resetSpawnSelector"
+set spawnSelector3OFF "vstr resetLayers; vstr playCancel"
+set resetLayers "vstr reBindNumbers; reset spawnSelector3; reset voiceChatSelector"
+set spawnp1r "setspawnpt 1; vstr resetLayers"
 ```
-Examples: `scripts/spawnscript.cfg`, `scripts/voicechat.cfg`. The restore alias (`reBindNumbers`, `binds_custom.cfg`, shared by all layers) must rebind every key a layer uses. Every exit path (opener, option, `DEL`) closes the layer through one `reset<Layer>` alias; `resetLayers` runs all of them and every opener runs it first, so only one layer is open at a time.
+Examples: `scripts/spawnscript.cfg`, `scripts/voicechat.cfg`. The restore alias (`reBindNumbers`, `binds_custom.cfg`, shared by all layers) must rebind every key a layer uses. Every exit path (opener, option, `F4`, `ESCAPE`) closes it through `resetLayers`, which resets every layer's opener; every opener runs it first, so only one layer is open at a time.
 
 A layer with many pages binds its keys in page files exec'd when opened instead of aliases per page (`vsays/chat/*.cfg`, `vsays/servers/<clan>/*.cfg`). Aliases a page needs are shared by all pages and redefined by each (`vsay1`..`vsay0`), so the cvar count does not grow with the pages: the engine stops with `Too many cvars` at `MAX_CVARS` (2048), and a hosted nitmod game registers ~1000 of its own, plus three per connected client.
 
 ### Override chain
 A key calls level 1, which by default forwards to level 2, and so on. Other cfgs replace a single level (mod cfg, map autoexec, team state) without knowing the rest.
 ```
-set spawnSelector  "vstr spawnSelector2"   // replaced by "no team" / "no class" guards until a class is chosen
-set spawnSelector2 "vstr spawnSelectorMap" // spawnSelectorMap is set only by autoexecs: "vstr spawnSelector3" or legacy's "spawnmenu"
+set spawnSelector  "vstr spawnSelectorMap" // replaced by "no team" / "no class" guards until a class is chosen
+// spawnSelectorMap: set only by autoexecs, "vstr spawnSelector3" or legacy's "spawnmenu"
 set spawnSelector3 "vstr spawnSelector4"   // mode open/close
 // spawnSelector4: team list, set only by autoexec_axis/allies.cfg ("vstr spawnpsr" / "vstr spawnpsb"), undefined before
 ```
@@ -155,7 +155,7 @@ Example: `class/cs_backend.cfg` (team → class selectors), `binds_custom.cfg` (
 An alias that disables itself after running (`set <hook> vstr null`, with `set null ""`), re-armed with `reset`. Prevents repeated side effects, e.g. `vid_restart` or a team switch when the class key is pressed again.
 ```
 set null ""
-set preJoinHookb "vstr ta_Allies; vstr setTeamAllies; set preJoinHookb vstr null; reset preJoinHookr"
+set preJoinHookb "vstr ta_Allies; set preJoinHookb vstr null; reset preJoinHookr"
 ```
 Example: `class/cs_backend.cfg` (pre/post join hooks, re-armed by `autoexec_default.cfg` and the spectator hook).
 
@@ -198,7 +198,7 @@ set serverMenuPage "execq profile/servermenu/p7_0.cfg"
 
 // servermenu/p7_0.cfg (generated)
 echo "^31.  ^7<server name>  ^240^7+^56^7+^90^7/45  radar  55ms  legacy"
-bind 1 "vstr resetServerMenu; connect <ip:port>"
+bind 1 "vstr resetLayers; connect <ip:port>"
 bind TAB "execq profile/servermenu/p7_0.cfg"
 ```
 - The generated file holds only data (echoes, binds) and calls existing aliases; behavior stays in the static cfg, so a stale or missing file breaks nothing.
